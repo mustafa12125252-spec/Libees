@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>libess - Yerel İş İlanları</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#F6F7F9;
+--surface:#FFFFFF;
+--border:#E3E7EC;
+--text:#1E2A3A;
+--text-muted:#6B7785;
+--accent:#0D9488;
+--accent-dark:#0B7C72;
+--danger:#E11D48;
+--bright-green: #10B981;
+--radius:12px;
+--shadow:0 1px 3px rgba(16,24,40,0.06), 0 1px 2px rgba(16,24,40,0.04);
+}
+*{box-sizing:border-box;}
+body{
+margin:0;
+font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+background:var(--bg);
+color:var(--text);
+overflow-x: hidden;
+}
+.hidden{display:none !important;}
+
+/* --- İLK AÇILIŞ (LANDING / AUTH) SAYFASI --- */
+.landing-container {
+display: flex;
+min-height: 100vh;
+background: var(--surface);
+}
+.landing-left {
+flex: 1;
+position: relative;
+padding: 60px;
+display: flex;
+flex-direction: column;
+justify-content: center;
+background: var(--surface);
+}
+.landing-right {
+flex: 1;
+padding: 60px;
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+border-left: 2px solid var(--border);
+background: var(--bg);
+}
+.brand-logo {
+font-size: 2.2rem;
+font-weight: 800;
+color: var(--text);
+position: absolute;
+top: 40px;
+left: 60px;
+letter-spacing: -1px;
+}
+.landing-title {
+font-size: 3.8rem;
+line-height: 1.4;
+font-weight: 800;
+margin: 0;
+color: var(--text);
+}
+.landing-title .highlight {
+color: var(--bright-green);
+border: 4px solid var(--bright-green);
+padding: 8px 24px;
+border-radius: 16px;
+display: inline-block;
+margin-bottom: 15px;
+}
+.landing-form-box {
+width: 100%;
+max-width: 440px;
+background: var(--surface);
+padding: 40px;
+border-radius: 20px;
+box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+display: flex;
+flex-direction: column;
+gap: 15px;
+}
+.landing-form-title {
+font-size: 1.8rem;
+font-weight: 800;
+text-align: center;
+margin: 0 0 10px;
+line-height: 1.3;
+}
+.landing-avatar-picker {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 12px;
+margin-bottom: 10px;
+}
+.landing-avatar-picker img {
+width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border);
+}
+.landing-avatar-picker input {
+font-size: 0.8rem;
+max-width: 220px;
+}
+.landing-input {
+padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px;
+font-size: 1rem; font-family: inherit; color: var(--text); width: 100%;
+}
+.landing-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+.landing-btn {
+padding: 16px; background: var(--text); color: #fff; border: none; border-radius: 12px;
+font-weight: 700; font-size: 1.1rem; cursor: pointer; font-family: inherit; margin-top: 10px;
+}
+.landing-btn:hover { background: #000; }
+.auth-footer {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-top: 10px;
+font-size: 0.9rem;
+width: 100%;
+}
+.auth-link {
+color: var(--accent);
+text-decoration: none;
+font-weight: 600;
+background: none;
+border: none;
+padding: 0;
+cursor: pointer;
+font-family: inherit;
+}
+.auth-link:hover {
+text-decoration: underline;
+color: var(--accent-dark);
+}
+.error-text{color:var(--danger); font-size:0.85rem; min-height:1.1em; margin:0; text-align:center; font-weight: 600;}
+
+/* Bot Check Alanı */
+.bot-check-container {
+display: flex;
+align-items: center;
+gap: 10px;
+margin-top: 5px;
+}
+.bot-code-display {
+background: var(--bg);
+border: 1px dashed var(--accent);
+color: var(--accent-dark);
+padding: 12px 20px;
+font-weight: 800;
+letter-spacing: 4px;
+border-radius: 12px;
+font-size: 1.2rem;
+user-select: none;
+text-align: center;
+}
+
+@media (max-width: 900px) {
+.landing-container { flex-direction: column; }
+.landing-right { border-left: none; border-top: 2px solid var(--border); padding: 40px 20px; }
+.landing-left { padding: 120px 30px 60px; text-align: center; }
+.brand-logo { left: 50%; transform: translateX(-50%); top: 30px; }
+.landing-title { font-size: 2.5rem; }
+.landing-form-box { padding: 30px 20px; }
+}
+
+/* --- ANA UYGULAMA DÜZENİ --- */
+.app-layout {
+display: flex;
+height: 100vh;
+width: 100vw;
+overflow: hidden;
+}
+
+/* SOL ÇUBUK (SIDEBAR) */
+.sidebar {
+width: 68px;
+background: var(--surface);
+border-right: 1px solid var(--border);
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: 24px 0;
+transition: background 0.3s;
+z-index: 20;
+}
+.sidebar:hover {
+background: #F1F5F9;
+}
+.sidebar-nav {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: space-between;
+height: 100%;
+width: 100%;
+opacity: 0;
+visibility: hidden;
+transform: translateY(10px);
+transition: all 0.3s ease;
+}
+.sidebar:hover .sidebar-nav {
+opacity: 1;
+visibility: visible;
+transform: translateY(0);
+}
+.sidebar-btn {
+background: none;
+border: none;
+padding: 10px;
+cursor: pointer;
+color: var(--text-muted);
+border-radius: 12px;
+transition: all 0.2s;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.sidebar-btn:hover {
+background: #E2E8F0;
+color: var(--text);
+}
+.sidebar-btn svg {
+width: 26px;
+height: 26px;
+}
+
+.sidebar-profile-btn {
+background: none;
+border: none;
+padding: 0;
+cursor: pointer;
+}
+.sidebar-avatar {
+width: 44px;
+height: 44px;
+border-radius: 50%;
+object-fit: cover;
+border: 2px solid var(--accent);
+box-shadow: var(--shadow);
+transition: all 0.2s;
+}
+.sidebar-profile-btn:hover .sidebar-avatar {
+border-color: var(--accent-dark);
+transform: scale(1.05);
+}
+
+/* ANA İÇERİK ALANI */
+.main-content {
+flex: 1;
+overflow-y: auto;
+position: relative;
+background: var(--bg);
+}
+
+.topbar{
+position:sticky; top:0; z-index:10;
+background:var(--surface);
+border-bottom:1px solid var(--border);
+padding:14px 20px;
+display:flex; align-items:center; justify-content:space-between;
+}
+.brand-text { font-weight: 800; font-size: 1.2rem; margin-right: 15px; letter-spacing: -0.5px; }
+.profile-info{display:flex; align-items:center; gap:12px;}
+.avatar{width:44px; height:44px; border-radius:50%; object-fit:cover; border:1px solid var(--border); background:#fff;}
+.profile-text{display:flex; flex-direction:column; line-height:1.3;}
+.username{font-weight:600; font-size:0.95rem;}
+.location{font-size:0.8rem; color:var(--text-muted);}
+
+.container{max-width:640px; margin:0 auto; padding:24px 20px 110px;}
+.post-container { max-width: 500px; margin: 40px auto; padding: 20px; }
+
+.cta-btn{
+width:100%; padding:15px 18px; background:var(--accent); color:#fff; border:none;
+border-radius:var(--radius); font-size:1rem; font-weight:700; cursor:pointer;
+box-shadow:var(--shadow); font-family:inherit;
+}
+.cta-btn:hover{background:var(--accent-dark);}
+.nearest-msg{margin-top:10px; font-size:0.86rem; color:var(--text-muted); min-height:1.2em;}
+
+section h2{font-size:1.05rem; font-weight:700; margin:32px 0 14px;}
+
+/* İLAN FORMU */
+.post-form-section{
+background:var(--surface); padding:24px; border-radius:16px;
+border:1px solid var(--border); box-shadow:var(--shadow);
+}
+.post-form-section form{
+display:flex; flex-direction:column; gap:12px;
+}
+.post-form-section h1 { font-size: 1.6rem; text-align: center; margin-top: 0; margin-bottom: 20px;}
+input[type=text], input[type=number], input[type=date], input[type=password], input[type=email], input[type=tel]{
+padding:12px 14px; border:1px solid var(--border); border-radius:8px;
+font-size:0.95rem; font-family:inherit; color:var(--text); width:100%;
+}
+input:focus{outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent);}
+.post-form-section button[type=submit]{
+padding:14px; background:var(--text); color:#fff; border:none; border-radius:8px;
+font-weight:700; font-size: 1rem; cursor:pointer; margin-top:8px; font-family:inherit;
+}
+.post-form-section button[type=submit]:hover{background: #000;}
+
+/* İLAN LİSTESİ */
+.job-list{display:flex; flex-direction:column; gap:12px;}
+.job-card{
+background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+padding:16px; box-shadow:var(--shadow); position:relative;
+}
+.job-card.near{border-color:var(--accent); box-shadow:0 0 0 2px rgba(13,148,136,0.15);}
+.job-card .badge{
+display:inline-block; font-size:0.75rem;
+padding:4px 10px; border-radius:20px; margin-bottom:8px; font-weight:700;
+}
+.job-card .badge.success { background:var(--bright-green); color:#fff; }
+.job-card .badge.warning { background:#94A3B8; color:#fff; }
+
+.job-card h3{margin:0 0 8px; font-size:1.05rem; padding-right:50px;}
+.job-card p{margin:4px 0; font-size:0.87rem; color:var(--text-muted);}
+.job-card .job-phone {
+font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; margin: 8px 0;
+}
+.job-card .job-phone a {
+color: var(--accent); text-decoration: none;
+}
+.job-card .job-phone a:hover {
+text-decoration: underline;
+}
+.job-card .job-time {
+margin-top: 12px; font-size: 0.75rem; color: var(--text-muted); 
+text-align: right; font-style: italic; border-top: 1px solid var(--border); padding-top: 8px;
+}
+.job-card .delete-btn{
+position:absolute; top:14px; right:14px; background:none; border:none;
+color:var(--danger); cursor:pointer; font-size:0.85rem; font-weight:700; font-family:inherit;
+}
+.job-card .delete-btn:hover{text-decoration:underline;}
+.empty-msg{color:var(--text-muted); font-size:0.95rem; text-align: center; padding: 20px;}
+
+.fab{
+position:fixed; bottom:24px; right:24px; width:54px; height:54px; border-radius:50%;
+background:var(--text); color:#fff; border:none; font-size:1.3rem; cursor:pointer;
+box-shadow:0 4px 14px rgba(0,0,0,0.25); z-index: 50;
+}
+.fab:hover{background:#000;}
+
+/* --- PROFIL SAYFASI --- */
+.profile-page-container {
+max-width: 500px; margin: 40px auto; padding: 30px;
+background: var(--surface); border-radius: 16px;
+box-shadow: var(--shadow); border: 1px solid var(--border);
+}
+.profile-page-container h1 { font-size: 1.6rem; margin-top: 0; margin-bottom: 24px; text-align: center; }
+.profile-page-container label { display: block; font-size: 0.85rem; font-weight: 700; margin: 16px 0 6px; }
+.profile-avatar-edit { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 20px; }
+.profile-avatar-edit img { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); }
+.save-btn { width: 100%; padding: 14px; background: var(--accent); color: #fff; border: none; border-radius: 8px; font-weight: 700; font-size: 1rem; cursor: pointer; font-family: inherit; margin-top: 24px; }
+.save-btn:hover { background: var(--accent-dark); }
+.logout-btn-container { margin-top: 15px; }
+
+/* --- ORTAK / DİĞER --- */
+.other-container{max-width:640px; margin:0 auto; padding:40px 20px;}
+.back-btn{background:none; border:none; color:var(--text-muted); font-size:0.95rem; font-weight:600; cursor:pointer; padding:0; margin-bottom:20px; font-family:inherit;}
+.back-btn:hover{color:var(--accent); text-decoration: underline;}
+.other-container h1{font-size:1.4rem; margin-bottom:12px;}
+.other-container p{color:var(--text-muted); line-height:1.6;}
+
+/* Geri Bildirim Formu CSS */
+.feedback-section {
+    margin-top: 40px;
+    padding-top: 30px;
+    border-top: 1px solid var(--border);
+}
+.feedback-section h2 {
+    font-size: 1.2rem;
+    margin-top: 0;
+}
+.feedback-section textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: var(--text);
+    resize: vertical;
+    min-height: 100px;
+    margin-bottom: 12px;
+}
+.feedback-section textarea:focus {
+    outline: 2px solid var(--accent); 
+    outline-offset: 1px; 
+    border-color: var(--accent);
+}
+.feedback-msg {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    min-height: 1.2em;
+}
+
+/* Sayfa Gizleme Sınıfları */
+.page-view { display: none; }
+.page-view.active { display: block; }
+</style>
+</head>
+<body>
+
+<div id="landingPage" class="landing-container">
+    <div class="landing-left">
+        <div class="brand-logo">lib<span style="color: var(--bright-green);">ess</span></div>
+        <h1 class="landing-title">
+            <span class="highlight">Yakın Çevrenizdeki</span><br>
+            İşleri Bulun
+        </h1>
+    </div>
+    
+    <div class="landing-right">
+        <div class="landing-form-box" id="loginFormBox">
+            <h2 class="landing-form-title">Hesabınıza Giriş Yapın</h2>
+            
+            <input type="text" id="loginAccount" class="landing-input" placeholder="Kullanıcı adı">
+            <input type="password" id="loginPassword" class="landing-input" placeholder="Şifreniz">
+            <p class="error-text" id="loginError"></p>
+
+            <button class="landing-btn" id="loginSubmitBtn">Giriş Yap</button>
+            
+            <div class="auth-footer">
+                <button class="auth-link" id="toRegisterBtn">Kayıt Ol</button>
+                <button class="auth-link" id="toForgotBtn">Şifremi Unuttum</button>
+            </div>
+        </div>
+
+        <div class="landing-form-box hidden" id="registerFormBox">
+            <h2 class="landing-form-title">Hesap Oluştur</h2>
+
+            <div class="landing-avatar-picker">
+                <img id="landingAvatarPreview" src="">
+                <input type="file" id="landingAvatarInput" accept="image/*">
+            </div>
+
+            <input type="text" id="regName" class="landing-input" placeholder="Adınız Soyadınız">
+            <input type="text" id="regUsername" class="landing-input" placeholder="Kullanıcı adı (6-9 karakter)" maxlength="9">
+            <input type="date" id="regBirth" class="landing-input" title="Doğum Tarihi">
+            <input type="password" id="regPassword" class="landing-input" placeholder="Şifreniz">
+            
+            <!-- Bot Doğrulama Alanı -->
+            <div class="bot-check-container">
+                <div id="botCodeDisplay" class="bot-code-display" title="Güvenlik Kodu"></div>
+                <input type="text" id="regBotCode" class="landing-input" placeholder="Yandaki Kodu Girin" maxlength="4" style="flex:1;">
+            </div>
+            <p style="font-size:0.75rem; color:var(--text-muted); margin:0 0 5px 0;">Bot olmadığınızı doğrulamak için lütfen 4 haneli kodu yazın.</p>
+            
+            <p class="error-text" id="registerError"></p>
+
+            <button class="landing-btn" id="registerSubmitBtn">Kayıt İşlemini Tamamla</button>
+            
+            <div class="auth-footer">
+                <button class="auth-link" id="toLoginBtn">Zaten hesabım var, Giriş Yap</button>
+            </div>
+        </div>
+
+        <div class="landing-form-box hidden" id="forgotFormBox">
+            <h2 class="landing-form-title">Şifremi Unuttum</h2>
+            
+            <div id="forgotStep1" style="display:flex; flex-direction:column; gap:15px; width:100%;">
+                <p style="font-size:0.9rem; color:var(--text-muted); text-align:center; margin:0;">Hesabınızı bulmak için Kullanıcı Adınızı ve Doğum Tarihinizi giriniz.</p>
+                <input type="text" id="forgotUsername" class="landing-input" placeholder="Kullanıcı adınız">
+                <input type="date" id="forgotBirth" class="landing-input" title="Doğum Tarihiniz">
+                <button class="landing-btn" id="forgotSearchBtn">Hesabımı Bul</button>
+            </div>
+            
+            <div id="forgotStep2" class="hidden" style="display:flex; flex-direction:column; gap:15px; width:100%;">
+                <p style="font-size:0.9rem; color:var(--bright-green); text-align:center; margin:0; font-weight:600;">Hesabınız doğrulandı.</p>
+                <input type="password" id="forgotNewPassword" class="landing-input" placeholder="Yeni Şifreniz">
+                
+                <button class="landing-btn" id="forgotResetBtn" style="background:var(--accent);">Şifreyi Değiştir ve Giriş Yap</button>
+            </div>
+            
+            <p class="error-text" id="forgotError"></p>
+            
+            <div class="auth-footer">
+                <button class="auth-link" id="forgotToLoginBtn">Giriş Ekranına Dön</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="appLayout" class="app-layout hidden">
+    <aside class="sidebar" title="Menü">
+        <div class="sidebar-nav">
+            <button class="sidebar-btn" id="sidebarPostBtn" title="İlan Ver">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+            </button>
+            
+            <button class="sidebar-btn" id="sidebarHomeBtn" title="Ana Sayfa">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+            </button>
+            
+            <button class="sidebar-profile-btn" id="sidebarProfileBtn" title="Profiline Git">
+                <img id="sidebarAvatar" class="sidebar-avatar" src="" alt="Profil">
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        
+        <div id="homeView" class="page-view active">
+            <header class="topbar">
+                <div class="profile-info">
+                    <span class="brand-text">lib<span style="color: var(--bright-green);">ess</span></span>
+                    <img id="profileAvatar" class="avatar" src="">
+                    <div class="profile-text">
+                        <span id="profileUsername" class="username"></span>
+                        <span id="profileLocation" class="location"></span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="container">
+                <button class="cta-btn" id="nearestBtn">📍 Konumuma En Yakın İş İlanlarını Bul</button>
+                <p class="nearest-msg" id="nearestMsg"></p>
+
+                <section class="listings-section" style="margin-top: 24px;">
+                    <h2 id="jobSectionTitle" style="margin-top: 0;">Genel İş İlanları</h2>
+                    <div class="job-list" id="jobList"></div>
+                </section>
+            </div>
+            
+            <button class="fab" id="fabBtn" title="Menü">☰</button>
+        </div>
+
+        <div id="postJobView" class="page-view">
+            <div class="post-container">
+                
+                <section class="post-form-section" id="postJobAllowed">
+                    <h1>Yeni İlan Ver</h1>
+                    <form id="jobForm">
+                        <input type="text" id="jobDesc" placeholder="İş (Örn: Garson, Kasiyer)" required>
+                        <input type="text" id="jobAddress" placeholder="İş yerinin tam adresi (örn. Kadıköy, İstanbul)" title="Mesafe hesaplanabilmesi için doğru adres giriniz." required>
+                        <input type="number" id="jobWorkers" placeholder="İstenen Çalışan Sayısı (Örn: 2)" required min="1">
+                        <input type="tel" id="jobPhone" placeholder="İletişim Numarası (Örn: 05xx xxx xx xx)" title="Başvuracak kişilerin size ulaşabilmesi için gereklidir." required>
+                        <button type="submit">İlanı Yayınla</button>
+                        <p class="error-text" id="jobFormError" style="margin-top:8px;"></p>
+                    </form>
+                </section>
+
+            </div>
+        </div>
+
+        <div id="profileView" class="page-view">
+            <div class="profile-page-container">
+                <h1>Profil Bilgileri</h1>
+                
+                <div class="profile-avatar-edit">
+                    <img id="editAvatarPreview" src="">
+                    <input type="file" id="editAvatarInput" accept="image/*" style="font-size:0.8rem;">
+                </div>
+
+                <label>Tam Adınız</label>
+                <input type="text" id="editName" placeholder="Ad Soyad">
+
+                <label>Kullanıcı Adı (6-9 karakter)</label>
+                <input type="text" id="editUsername" maxlength="9">
+
+                <label>Konum (İsteğe bağlı)</label>
+                <input type="text" id="editLocation" placeholder="örn. Kadıköy, İstanbul">
+                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">* Kayıtlı konumunuz üzerinden mesafe ölçümleri yapılır.</p>
+
+                <p class="error-text" id="editProfileError" style="margin-top:10px;"></p>
+                <button class="save-btn" id="saveProfileBtn">Değişiklikleri Kaydet</button>
+                
+                <div class="logout-btn-container">
+                    <button class="cta-btn" id="logoutBtn" style="background: var(--danger);">Hesaptan Çıkış Yap</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="otherView" class="page-view">
+            <div class="other-container">
+                <button class="back-btn" id="backFromOtherBtn">← Ana Sayfaya Dön</button>
+                <h1>Hakkımızda</h1>
+                <p>lib<span style="color: var(--bright-green);">ess</span>, çevrenizdeki iş ilanlarını görmenizi ve kendi ilanınızı kolayca paylaşmanızı sağlamak için yapılmıştır. Sol menüyü kullanarak platformda gezinebilirsiniz.</p>
+                
+                <div class="feedback-section">
+                    <h2>Site Sahibine Ulaşın</h2>
+                    <p>Sistemde karşılaştığın bir sorunu, hatayı veya eklenmesini istediğin özellikleri buradan bize iletebilirsin.</p>
+                    <textarea id="feedbackText" placeholder="Mesajınızı buraya yazın..."></textarea>
+                    <button class="cta-btn" id="sendFeedbackBtn">Geri Bildirim Gönder</button>
+                    <p class="feedback-msg" id="feedbackMsg"></p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script>
+const defaultAvatar = "data:image/svg+xml;utf8," + encodeURIComponent(
+"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='#CBD5E1'/><circle cx='50' cy='38' r='18' fill='#FFFFFF'/><ellipse cx='50' cy='86' rx='32' ry='24' fill='#FFFFFF'/></svg>"
+);
+
+// --- HAVERSINE FORMÜLÜ (İKİ KOORDİNAT ARASI KM CİNSİNDEN GERÇEK MESAFE) ---
+function calculateDistance(lat1, lon1, lat2, lon2) {
+    if (lat1 == null || lon1 == null || lat2 == null || lon2 == null) return null;
+    const R = 6371; // Dünyanın yarıçapı (KM)
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+}
+
+// --- KALICI VERİTABANI YÖNETİMİ (LOCALSTORAGE) ---
+const db = {
+    getUsers: function() {
+        return JSON.parse(localStorage.getItem('libess_users')) || [];
+    },
+    saveUser: function(userObj) {
+        const users = this.getUsers();
+        users.push(userObj);
+        localStorage.setItem('libess_users', JSON.stringify(users));
+    },
+    updateUser: function(updatedUser) {
+        let users = this.getUsers();
+        users = users.map(u => u.username === updatedUser.username ? updatedUser : u);
+        localStorage.setItem('libess_users', JSON.stringify(users));
+    },
+    getCurrentUser: function() {
+        return JSON.parse(localStorage.getItem('libess_session')) || null;
+    },
+    setCurrentUser: function(userObj) {
+        localStorage.setItem('libess_session', JSON.stringify(userObj));
+    },
+    clearSession: function() {
+        localStorage.removeItem('libess_session');
+    },
+    getJobs: function() {
+        return JSON.parse(localStorage.getItem('libess_jobs')) || [];
+    },
+    saveJobs: function(jobsArray) {
+        localStorage.setItem('libess_jobs', JSON.stringify(jobsArray));
+    }
+};
+
+// --- ASENKRON API KATMANI (BACKEND & HARİTA SİSTEMİ) ---
+const API = {
+    async geocode(address) {
+        try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`);
+            const data = await res.json();
+            if(data && data.length > 0) {
+                return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+            }
+            return null;
+        } catch(e) { 
+            return null; 
+        }
+    },
+    
+    async reverseGeocode(lat, lon) {
+        try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+            const data = await res.json();
+            if(data && data.address) {
+                const addr = data.address;
+                return addr.suburb || addr.town || addr.county || addr.city || addr.province || "Bilinmeyen Konum";
+            }
+            return null;
+        } catch(e) { 
+            return null; 
+        }
+    },
+
+    async login(account, password) {
+        await new Promise(resolve => setTimeout(resolve, 400));
+        const users = db.getUsers();
+        const foundUser = users.find(u => u.username === account && u.password === password);
+        
+        if (!foundUser) {
+            throw new Error("Hatalı kullanıcı adı veya şifre!");
+        }
+        return foundUser;
+    },
+
+    async register(userData) {
+        await new Promise(resolve => setTimeout(resolve, 400));
+        const users = db.getUsers();
+        
+        const isUserExist = users.some(u => u.username === userData.username);
+        if (isUserExist) {
+            throw new Error("Bu kullanıcı adı zaten kullanımda.");
+        }
+
+        db.saveUser(userData);
+        return userData;
+    }
+};
+
+const state = {
+    currentUser: null,
+    jobs: []
+};
+
+let currentBotCode = "";
+let targetResetUsername = null;
+let tempAvatarData = null;
+
+// DOM Tanımlamaları
+const landingPage = document.getElementById('landingPage');
+const appLayout = document.getElementById('appLayout');
+const homeView = document.getElementById('homeView');
+const profileView = document.getElementById('profileView');
+const postJobView = document.getElementById('postJobView');
+const otherView = document.getElementById('otherView');
+
+// Auth DOM
+const loginFormBox = document.getElementById('loginFormBox');
+const registerFormBox = document.getElementById('registerFormBox');
+const forgotFormBox = document.getElementById('forgotFormBox');
+
+const toRegisterBtn = document.getElementById('toRegisterBtn');
+const toLoginBtn = document.getElementById('toLoginBtn');
+const toForgotBtn = document.getElementById('toForgotBtn');
+const forgotToLoginBtn = document.getElementById('forgotToLoginBtn');
+
+const loginAccount = document.getElementById('loginAccount');
+const loginPassword = document.getElementById('loginPassword');
+const loginError = document.getElementById('loginError');
+const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+
+const landingAvatarPreview = document.getElementById('landingAvatarPreview');
+const landingAvatarInput = document.getElementById('landingAvatarInput');
+const regName = document.getElementById('regName');
+const regUsername = document.getElementById('regUsername');
+const regBirth = document.getElementById('regBirth');
+const regPassword = document.getElementById('regPassword');
+const regBotCode = document.getElementById('regBotCode');
+const botCodeDisplay = document.getElementById('botCodeDisplay');
+const registerError = document.getElementById('registerError');
+const registerSubmitBtn = document.getElementById('registerSubmitBtn');
+
+const forgotStep1 = document.getElementById('forgotStep1');
+const forgotStep2 = document.getElementById('forgotStep2');
+const forgotUsername = document.getElementById('forgotUsername');
+const forgotBirth = document.getElementById('forgotBirth');
+const forgotNewPassword = document.getElementById('forgotNewPassword');
+const forgotError = document.getElementById('forgotError');
+const forgotSearchBtn = document.getElementById('forgotSearchBtn');
+const forgotResetBtn = document.getElementById('forgotResetBtn');
+
+// Navigasyon & Profil DOM
+const sidebarPostBtn = document.getElementById('sidebarPostBtn');
+const sidebarHomeBtn = document.getElementById('sidebarHomeBtn');
+const sidebarProfileBtn = document.getElementById('sidebarProfileBtn');
+const sidebarAvatar = document.getElementById('sidebarAvatar');
+const profileAvatar = document.getElementById('profileAvatar');
+const profileUsername = document.getElementById('profileUsername');
+const profileLocation = document.getElementById('profileLocation');
+
+const editAvatarPreview = document.getElementById('editAvatarPreview');
+const editAvatarInput = document.getElementById('editAvatarInput');
+const editName = document.getElementById('editName');
+const editUsername = document.getElementById('editUsername');
+const editLocation = document.getElementById('editLocation');
+const editProfileError = document.getElementById('editProfileError');
+const saveProfileBtn = document.getElementById('saveProfileBtn');
+const logoutBtn = document.getElementById('logoutBtn');
+
+// İş Formu DOM
+const nearestBtn = document.getElementById('nearestBtn');
+const nearestMsg = document.getElementById('nearestMsg');
+const postJobAllowed = document.getElementById('postJobAllowed');
+const jobForm = document.getElementById('jobForm');
+const jobDesc = document.getElementById('jobDesc');
+const jobAddress = document.getElementById('jobAddress');
+const jobWorkers = document.getElementById('jobWorkers');
+const jobPhone = document.getElementById('jobPhone');
+const jobFormError = document.getElementById('jobFormError');
+const jobList = document.getElementById('jobList');
+const jobSectionTitle = document.getElementById('jobSectionTitle');
+const fabBtn = document.getElementById('fabBtn');
+const backFromOtherBtn = document.getElementById('backFromOtherBtn');
+
+// Bot Kodu Oluşturucu
+function generateBotCode() {
+    currentBotCode = Math.floor(1000 + Math.random() * 9000).toString();
+    botCodeDisplay.textContent = currentBotCode;
+    regBotCode.value = '';
+}
+
+function switchView(viewId) {
+    homeView.classList.remove('active');
+    profileView.classList.remove('active');
+    postJobView.classList.remove('active');
+    otherView.classList.remove('active');
+    document.getElementById(viewId).classList.add('active');
+    
+    if(viewId !== 'postJobView') jobFormError.textContent = '';
+    if(viewId !== 'otherView') document.getElementById('feedbackMsg').textContent = '';
+}
+
+function timeAgo(timestamp) {
+    const seconds = Math.floor((Date.now() - timestamp) / 1000);
+    if (seconds < 60) return "Az önce";
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return minutes + " dakika önce";
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return hours + " saat önce";
+    return Math.floor(hours / 24) + " gün önce";
+}
+
+function updateSectionTitle() {
+    if (state.currentUser && state.currentUser.location && state.currentUser.location.trim() !== '') {
+        jobSectionTitle.textContent = "Yakın Çevrenizdeki İlanlar";
+    } else {
+        jobSectionTitle.textContent = "Tüm Genel İş İlanları";
+    }
+}
+
+function applyProfileState() {
+    if (!state.currentUser) return;
+    profileAvatar.src = state.currentUser.avatar || defaultAvatar;
+    sidebarAvatar.src = state.currentUser.avatar || defaultAvatar;
+    profileUsername.textContent = '@' + state.currentUser.username;
+    profileLocation.textContent = state.currentUser.location ? '📍 ' + state.currentUser.location : '';
+    updateSectionTitle();
+}
+
+/* --- AUTH TASARIM GEÇİŞLERİ --- */
+function resetAuthBoxes() {
+    loginFormBox.classList.add('hidden');
+    registerFormBox.classList.add('hidden');
+    forgotFormBox.classList.add('hidden');
+    loginError.textContent = '';
+    registerError.textContent = '';
+    forgotError.textContent = '';
+}
+
+toRegisterBtn.addEventListener('click', () => {
+    resetAuthBoxes();
+    registerFormBox.classList.remove('hidden');
+    landingAvatarPreview.src = defaultAvatar;
+    tempAvatarData = null;
+    generateBotCode();
+});
+
+toLoginBtn.addEventListener('click', () => {
+    resetAuthBoxes();
+    loginFormBox.classList.remove('hidden');
+});
+
+toForgotBtn.addEventListener('click', () => {
+    resetAuthBoxes();
+    forgotFormBox.classList.remove('hidden');
+    forgotStep1.classList.remove('hidden');
+    forgotStep2.classList.add('hidden');
+    forgotUsername.value = '';
+    forgotBirth.value = '';
+    forgotNewPassword.value = '';
+});
+
+forgotToLoginBtn.addEventListener('click', () => {
+    resetAuthBoxes();
+    loginFormBox.classList.remove('hidden');
+});
+
+/* --- RESİM YÜKLEME İŞLEMLERİ --- */
+landingAvatarInput.addEventListener('change', function(e){
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev){
+        tempAvatarData = ev.target.result;
+        landingAvatarPreview.src = tempAvatarData;
+    };
+    reader.readAsDataURL(file);
+});
+
+editAvatarInput.addEventListener('change', function(e){
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev){
+        tempAvatarData = ev.target.result;
+        editAvatarPreview.src = tempAvatarData;
+    };
+    reader.readAsDataURL(file);
+});
+
+/* --- ASENKRON KAYIT OLMA MANTIĞI --- */
+registerSubmitBtn.addEventListener('click', async function(){
+    registerError.textContent = '';
+    const name = regName.value.trim();
+    const username = regUsername.value.trim();
+    const birth = regBirth.value;
+    const password = regPassword.value;
+    const botCode = regBotCode.value.trim();
+
+    if(!name || !username || !birth || !password || !botCode){
+        registerError.textContent = 'Lütfen tüm alanları doldurun.';
+        return;
+    }
+    if(username.length < 6 || username.length > 9){
+        registerError.textContent = 'Kullanıcı adı en az 6, en fazla 9 karakter olmalıdır.';
+        return;
+    }
+    if(botCode !== currentBotCode){
+        registerError.textContent = 'Doğrulama kodu hatalı!';
+        generateBotCode();
+        return;
+    }
+
+    const newUser = {
+        name: name,
+        username: username,
+        birth: birth,
+        password: password,
+        avatar: tempAvatarData || defaultAvatar,
+        location: '',
+        lat: null,
+        lon: null
+    };
+
+    registerSubmitBtn.disabled = true;
+    registerSubmitBtn.textContent = "Kaydediliyor...";
+
+    try {
+        const registeredUser = await API.register(newUser);
+        db.setCurrentUser(registeredUser);
+        state.currentUser = registeredUser;
+        startApplication();
+    } catch (error) {
+        registerError.textContent = error.message;
+        generateBotCode();
+    } finally {
+        registerSubmitBtn.disabled = false;
+        registerSubmitBtn.textContent = "Kayıt İşlemini Tamamla";
+    }
+});
+
+/* --- ASENKRON GİRİŞ YAPMA MANTIĞI --- */
+loginSubmitBtn.addEventListener('click', async function(){
+    loginError.textContent = '';
+    const account = loginAccount.value.trim();
+    const password = loginPassword.value;
+
+    if(!account || !password){
+        loginError.textContent = 'Lütfen alanları eksiksiz doldurun.';
+        return;
+    }
+
+    loginSubmitBtn.disabled = true;
+    loginSubmitBtn.textContent = "Giriş yapılıyor...";
+
+    try {
+        const user = await API.login(account, password);
+        db.setCurrentUser(user);
+        state.currentUser = user;
+        startApplication();
+    } catch (error) {
+        loginError.textContent = error.message;
+    } finally {
+        loginSubmitBtn.disabled = false;
+        loginSubmitBtn.textContent = "Giriş Yap";
+    }
+});
+
+/* --- ŞİFRE SIFIRLAMA SİSTEMİ --- */
+forgotSearchBtn.addEventListener('click', function(){
+    const userInput = forgotUsername.value.trim();
+    const birthInput = forgotBirth.value;
+    
+    if(!userInput || !birthInput){
+        forgotError.textContent = 'Lütfen kullanıcı adı ve doğum tarihinizi girin.';
+        return;
+    }
+
+    const users = db.getUsers();
+    const userExists = users.find(u => u.username === userInput && u.birth === birthInput);
+
+    if(!userExists){
+        forgotError.textContent = 'Bilgilerinizle eşleşen hesap bulunamadı.';
+        return;
+    }
+
+    targetResetUsername = userInput;
+    forgotError.textContent = '';
+
+    forgotStep1.classList.add('hidden');
+    forgotStep2.classList.remove('hidden');
+});
+
+/* --- KOD DOĞRULAMA VE GİRİŞ --- */
+forgotResetBtn.addEventListener('click', function(){
+    const newPasswordInput = forgotNewPassword.value;
+
+    if(!newPasswordInput || newPasswordInput.trim() === ""){
+        forgotError.textContent = 'Lütfen yeni şifrenizi girin.';
+        return;
+    }
+
+    const users = db.getUsers();
+    const userIndex = users.findIndex(u => u.username === targetResetUsername);
+
+    if(userIndex === -1){
+        forgotError.textContent = 'Sistem hatası: Kullanıcı bulunamadı.';
+        return;
+    }
+
+    users[userIndex].password = newPasswordInput;
+    db.updateUser(users[userIndex]);
+
+    db.setCurrentUser(users[userIndex]);
+    state.currentUser = users[userIndex];
+
+    targetResetUsername = null;
+    resetAuthBoxes();
+    loginFormBox.classList.remove('hidden');
+    
+    startApplication();
+});
+
+/* --- UYGULAMAYI BAŞLATMA --- */
+function startApplication() {
+    landingPage.classList.add('hidden');
+    appLayout.classList.remove('hidden');
+    applyProfileState();
+    state.jobs = db.getJobs();
+    renderJobs(state.jobs);
+}
+
+/* --- SIDEBAR NAVİGASYONLARI --- */
+sidebarHomeBtn.addEventListener('click', function(){
+    switchView('homeView');
+});
+
+sidebarPostBtn.addEventListener('click', function(){
+    switchView('postJobView');
+    const savedPhone = localStorage.getItem('libess_saved_phone');
+    if (savedPhone) {
+        jobPhone.value = savedPhone;
+    }
+});
+
+sidebarProfileBtn.addEventListener('click', function(){
+    editName.value = state.currentUser.name;
+    editUsername.value = state.currentUser.username;
+    editLocation.value = state.currentUser.location || '';
+    editAvatarPreview.src = state.currentUser.avatar || defaultAvatar;
+    tempAvatarData = null;
+    editProfileError.textContent = '';
+
+    switchView('profileView');
+});
+
+/* --- PROFİL GÜNCELLEME VE KOORDİNAT SORGULAMASI --- */
+saveProfileBtn.addEventListener('click', async function(){
+    const newName = editName.value.trim();
+    const newUsername = editUsername.value.trim();
+    const newLocation = editLocation.value.trim();
+
+    if(!newName || !newUsername){
+        editProfileError.textContent = 'Ad ve kullanıcı adı alanları boş bırakılamaz.';
+        return;
+    }
+    if(newUsername.length < 6 || newUsername.length > 9){
+        editProfileError.textContent = 'Kullanıcı adı en az 6, en fazla 9 karakter olmalıdır.';
+        return;
+    }
+
+    const users = db.getUsers();
+    const isConflict = users.some(u => u.username !== state.currentUser.username && u.username === newUsername);
+    if(isConflict){
+        editProfileError.textContent = 'Bu kullanıcı adı başka bir hesap tarafından kullanılıyor.';
+        return;
+    }
+
+    saveProfileBtn.disabled = true;
+    saveProfileBtn.textContent = "Kaydediliyor...";
+
+    try {
+        let newLat = state.currentUser.lat;
+        let newLon = state.currentUser.lon;
+
+        if (newLocation !== state.currentUser.location) {
+            if (newLocation === '') {
+                newLat = null;
+                newLon = null;
+            } else {
+                const coords = await API.geocode(newLocation);
+                if (coords) {
+                    newLat = coords.lat;
+                    newLon = coords.lon;
+                } else {
+                    newLat = null;
+                    newLon = null;
+                }
+            }
+        }
+
+        let allJobs = db.getJobs();
+        allJobs = allJobs.map(j => j.ownerUsername === state.currentUser.username ? {...j, ownerUsername: newUsername} : j);
+        db.saveJobs(allJobs);
+
+        const updatedUser = {
+            ...state.currentUser,
+            name: newName,
+            username: newUsername,
+            location: newLocation,
+            lat: newLat,
+            lon: newLon,
+            avatar: tempAvatarData || state.currentUser.avatar
+        };
+
+        db.updateUser(updatedUser);
+        db.setCurrentUser(updatedUser);
+        state.currentUser = updatedUser;
+
+        applyProfileState();
+        nearestMsg.textContent = ''; 
+        state.jobs = db.getJobs();
+        renderJobs(state.jobs);
+        
+        editProfileError.style.color = 'var(--bright-green)';
+        editProfileError.textContent = 'Değişiklikler başarıyla kaydedildi!';
+        setTimeout(() => { editProfileError.textContent = ''; switchView('homeView'); }, 1500);
+
+    } catch(err) {
+        editProfileError.textContent = "Hata oluştu. Lütfen tekrar deneyin.";
+    } finally {
+        saveProfileBtn.disabled = false;
+        saveProfileBtn.textContent = "Değişiklikleri Kaydet";
+    }
+});
+
+/* --- GÜVENLİ ÇIKIŞ YAPMA SİSTEMİ --- */
+logoutBtn.addEventListener('click', function(){
+    db.clearSession();
+    state.currentUser = null;
+    
+    loginAccount.value = ''; loginPassword.value = ''; loginError.textContent = '';
+    regName.value = ''; regUsername.value = ''; regPassword.value = ''; regBirth.value = ''; regBotCode.value = '';
+    registerError.textContent = '';
+    
+    appLayout.classList.add('hidden');
+    landingPage.classList.remove('hidden');
+    resetAuthBoxes();
+    loginFormBox.classList.remove('hidden');
+});
+
+/* --- İŞ İLANLARI RENDER VE MESAFE HESABI --- */
+function sortAndRenderByDistance() {
+    if (!state.currentUser || !state.currentUser.lat || !state.currentUser.lon) {
+        renderJobs(state.jobs);
+        return;
+    }
+    
+    let jobsWithDist = state.jobs.map(j => {
+        return {
+            ...j,
+            currentDist: calculateDistance(state.currentUser.lat, state.currentUser.lon, j.lat, j.lon)
+        };
+    });
+    
+    jobsWithDist.sort((a, b) => {
+        if (a.currentDist === null) return 1;
+        if (b.currentDist === null) return -1;
+        return a.currentDist - b.currentDist;
+    });
+    
+    renderJobs(jobsWithDist); 
+}
+
+function renderJobs(list) {
+    if(list.length === 0){
+        jobList.innerHTML = '<p class="empty-msg">Henüz ilan yok. İlk ilanı sol menüden sen ver!</p>';
+        return;
+    }
+    
+    jobList.innerHTML = list.map(function(job){
+        const isOwner = state.currentUser && job.ownerUsername === state.currentUser.username;
+        
+        // Uzaklığı her ihtimale karşı yeniden hesapla
+        let dist = job.currentDist !== undefined ? job.currentDist : calculateDistance(state.currentUser?.lat, state.currentUser?.lon, job.lat, job.lon);
+        let badgeHtml = '';
+        
+        // MESAFE HESAPLAMASINA GÖRE ROZET GÖSTERİMİ
+        if (dist !== null) {
+            badgeHtml = `<span class="badge success">📍 Size ${dist.toFixed(1)} km uzaklıkta</span><br>`;
+        } else if (!state.currentUser?.lat || !state.currentUser?.lon) {
+            badgeHtml = `<span class="badge warning" title="Mesafeyi hesaplamak için profilinize konum ekleyin veya 'En Yakın İşleri Bul' butonuna tıklayın.">📍 Mesafeyi görmek için konum izni verin</span><br>`;
+        } else if (!job.lat || !job.lon) {
+            badgeHtml = `<span class="badge warning" title="Bu ilanın sistemde geçerli bir harita koordinatı bulunmuyor.">📍 İlanın net konumu bilinmiyor</span><br>`;
+        }
+
+        return (
+            '<div class="job-card">' +
+            badgeHtml +
+            '<h3>' + escapeHtml(job.desc) + '</h3>' +
+            '<p>👥 İstenen Çalışan Sayısı: ' + escapeHtml(job.workers) + '</p>' +
+            '<p>📍 ' + escapeHtml(job.address) + '</p>' +
+            (job.phone ? '<p class="job-phone">📞 İletişim Numarası: <a href="tel:' + escapeHtml(job.phone) + '">' + escapeHtml(job.phone) + '</a></p>' : '') +
+            '<p class="job-time">👤 İlan Sahibi: @' + escapeHtml(job.ownerUsername) + ' | ⏳ ' + timeAgo(job.timestamp) + '</p>' +
+            (isOwner ? '<button class="delete-btn" data-id="' + job.id + '">Sil</button>' : '') +
+            '</div>'
+        );
+    }).join('');
+}
+
+function escapeHtml(str){
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+jobList.addEventListener('click', function(e){
+    if(e.target.classList.contains('delete-btn')){
+        const id = Number(e.target.getAttribute('data-id'));
+        let allJobs = db.getJobs();
+        allJobs = allJobs.filter(function(j){ return j.id !== id; });
+        db.saveJobs(allJobs);
+        state.jobs = allJobs;
+        nearestMsg.textContent = '';
+        renderJobs(state.jobs);
+    }
+});
+
+/* --- İŞ İLANI OLUŞTURMA VE KOORDİNATLARI KAYDETME --- */
+jobForm.addEventListener('submit', async function(e){
+    e.preventDefault();
+
+    const desc = jobDesc.value.trim();
+    const address = jobAddress.value.trim();
+    const workers = jobWorkers.value.trim();
+    const phone = jobPhone.value.trim(); 
+
+    if(!desc || !address || !workers || !phone){
+        jobFormError.textContent = 'Lütfen tüm alanları doldur.';
+        return;
+    }
+
+    localStorage.setItem('libess_saved_phone', phone);
+
+    let allJobs = db.getJobs();
+    const now = Date.now();
+    const oneDayAgo = now - (24 * 60 * 60 * 1000);
+    
+    const userActiveJobsToday = allJobs.filter(function(job) {
+        return job.ownerUsername === state.currentUser.username && job.timestamp > oneDayAgo;
+    });
+
+    if (userActiveJobsToday.length >= 2) {
+        jobFormError.textContent = 'Günlük ilan sınırına ulaştınız! 24 saat içinde en fazla 2 ilan yayınlayabilirsiniz.';
+        return;
+    }
+
+    const submitBtn = jobForm.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Adres Haritada Aranıyor...';
+    
+    try {
+        const coords = await API.geocode(address);
+        const jobLat = coords ? coords.lat : null;
+        const jobLon = coords ? coords.lon : null;
+
+        allJobs.unshift({ 
+            id: Date.now(), 
+            desc: desc, 
+            address: address, 
+            workers: workers,
+            phone: phone,
+            lat: jobLat,
+            lon: jobLon,
+            ownerUsername: state.currentUser.username,
+            timestamp: Date.now() 
+        });
+        
+        db.saveJobs(allJobs);
+        state.jobs = allJobs;
+        
+        jobForm.reset();
+        jobPhone.value = localStorage.getItem('libess_saved_phone') || '';
+        
+        jobFormError.textContent = '';
+        nearestMsg.textContent = '';
+        renderJobs(state.jobs);
+
+        switchView('homeView');
+    } catch(err) {
+        jobFormError.textContent = 'Harita hizmetine bağlanılırken sorun oluştu. Lütfen tekrar deneyin.';
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'İlanı Yayınla';
+    }
+});
+
+/* --- AKILLI GPS / KONUM BULMA ALTYAPISI --- */
+nearestBtn.addEventListener('click', async function(){
+    if (state.currentUser.lat && state.currentUser.lon) {
+        nearestMsg.style.color = "var(--bright-green)";
+        nearestMsg.textContent = `📍 Profilinizdeki konuma (${state.currentUser.location}) göre en yakın ilanlar listeleniyor...`;
+        sortAndRenderByDistance();
+    } else {
+        nearestMsg.style.color = "var(--text-muted)";
+        nearestMsg.textContent = 'Konumunuz tespit ediliyor, lütfen tarayıcıdan izin verin...';
+
+        if ("geolocation" in navigator) {
+            navigator.geolocation.getCurrentPosition(async function(position) {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+
+                const locName = await API.reverseGeocode(lat, lon) || "Bulunan Konum";
+
+                state.currentUser.location = locName;
+                state.currentUser.lat = lat;
+                state.currentUser.lon = lon;
+                
+                db.updateUser(state.currentUser);
+                db.setCurrentUser(state.currentUser);
+                applyProfileState();
+
+                nearestMsg.style.color = "var(--bright-green)";
+                nearestMsg.textContent = `📍 GPS ile bulunan konuma (${locName}) göre ilanlar listeleniyor...`;
+                sortAndRenderByDistance();
+
+            }, function(error) {
+                nearestMsg.style.color = "var(--danger)";
+                nearestMsg.textContent = 'Konum izni alınamadı. Lütfen profilinizden konumunuzu elle kaydedin.';
+            });
+        } else {
+            nearestMsg.style.color = "var(--danger)";
+            nearestMsg.textContent = 'Tarayıcınız konum (GPS) özelliğini desteklemiyor.';
+        }
+    }
+});
+
+/* --- GERI BILDIRIM ISLEMLERI --- */
+const feedbackText = document.getElementById('feedbackText');
+const sendFeedbackBtn = document.getElementById('sendFeedbackBtn');
+const feedbackMsg = document.getElementById('feedbackMsg');
+
+sendFeedbackBtn.addEventListener('click', function(){
+    const text = feedbackText.value.trim();
+    if(!text){
+        feedbackMsg.style.color = 'var(--danger)';
+        feedbackMsg.textContent = 'Lütfen göndermeden önce bir mesaj yazın.';
+        return;
+    }
+
+    const ownerEmail = "admin@libess.com"; 
+    const mailtoLink = "mailto:" + ownerEmail + "?subject=libess Geri Bildirimi&body=" + encodeURIComponent("Gönderen Kullanıcı: @" + state.currentUser.username + "\nMesaj:\n" + text);
+    
+    window.location.href = mailtoLink;
+
+    feedbackMsg.style.color = 'var(--bright-green)';
+    feedbackMsg.textContent = 'Mesajınız e-posta uygulamanıza aktarıldı, göndermeyi unutmayın!';
+    feedbackText.value = '';
+
+    setTimeout(() => {
+        feedbackMsg.textContent = '';
+    }, 5000);
+});
+
+setInterval(() => {
+    if(homeView.classList.contains('active')){
+        renderJobs(state.jobs); 
+    }
+}, 60000);
+
+fabBtn.addEventListener('click', function(){ switchView('otherView'); });
+backFromOtherBtn.addEventListener('click', function(){ switchView('homeView'); });
+
+// --- SAYFA AÇILIŞ KONTROLÜ (OTURUM HAFIZASI) ---
+window.addEventListener('DOMContentLoaded', () => {
+    const session = db.getCurrentUser();
+    if (session) {
+        state.currentUser = session;
+        startApplication();
+    } else {
+        resetAuthBoxes();
+        landingPage.classList.remove('hidden');
+        loginFormBox.classList.remove('hidden');
+    }
+});
+</script>
+</body>
+</html>
